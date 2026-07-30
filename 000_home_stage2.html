@@ -226,7 +226,7 @@ header {
   0%,100% { box-shadow: 0 4px 22px rgba(245,185,66,0.7); transform: scale(1); }
   50%      { box-shadow: 0 6px 32px rgba(245,185,66,0.95); transform: scale(1.05); }
 }
-.node-btn.locked {
+.node-btn.locked { cursor: pointer;
   background: rgba(255,255,255,0.04);
   border: 2px dashed rgba(255,255,255,0.12);
   cursor: default;
@@ -326,6 +326,27 @@ header {
 </style>
 </head>
 <body>
+<script>function showPayPopup(){var p=document.getElementById('payPopup');if(p)p.style.display='flex';}</script>
+<div id="payPopup" style="display:none;position:fixed;inset:0;z-index:9999;
+     background:rgba(0,0,0,0.72);align-items:center;justify-content:center;padding:24px;">
+  <div style="max-width:340px;width:100%;background:#fff;border-radius:20px;
+       padding:28px 24px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,0.35);">
+    <div style="font-size:44px;margin-bottom:10px;">🔒</div>
+    <div style="font-size:19px;font-weight:900;margin-bottom:10px;color:#222;">
+      여기까지가 맛보기예요!</div>
+    <div style="font-size:14px;line-height:1.7;color:#555;margin-bottom:20px;">
+      1~3편은 누구나 무료로 풀 수 있어요.<br>
+      나머지 27편은 전체판에서 만날 수 있어요!</div>
+    <a href="https://instagram.com/urimal_tamheom" target="_blank" rel="noopener"
+       style="display:block;padding:14px;border-radius:12px;text-decoration:none;
+       background:linear-gradient(135deg,#F2BE4F,#E0A030);color:#3A2A10;
+       font-size:15px;font-weight:900;margin-bottom:10px;">전체판 보러 가기 →</a>
+    <button onclick="document.getElementById('payPopup').style.display='none';"
+       style="width:100%;padding:12px;border:none;border-radius:12px;background:#EEE;
+       color:#666;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;">
+      닫기</button>
+  </div>
+</div>
 <div class="embers"></div>
 
 <!-- 완전 정복 축하 배너 (맨 위 = 30단계를 모두 마치고 도착했을 때만 보임) -->
@@ -488,7 +509,7 @@ function renderMap() {
     const s = stages[i];
     const isDone    = !!prog[s.id];
     const isCurrent = !isDone && i===unlockedIdx;
-    const isLocked  = !isDone && i>unlockedIdx;
+    const isLocked  = (i >= 3) || (!isDone && i>unlockedIdx);
     const grade     = prog[s.id]?.grade;
 
     const stateClass = isDone?'done':isCurrent?'current':'locked';
@@ -505,7 +526,7 @@ function renderMap() {
     row.className=`stage-row ${rowClass}`;
     row.style.animationDelay=((stages.length-1-i)*0.07)+'s';
     row.innerHTML=`
-      <button class="node-btn ${stateClass}" onclick="${!isLocked?`goStage('${s.file}')`:''}" >
+      <button class="node-btn ${stateClass}" onclick="${!isLocked?`goStage('${s.file}')`:'showPayPopup()'}" >
         ${stamp}
         <div class="node-emoji">${isLocked?'🔒':s.emoji}</div>
         <div class="node-num">${i+1}</div>
@@ -582,11 +603,9 @@ function checkNewUnlock(){
   const doneCount = stages.filter(s => !!prog[s.id]).length;
 
   // ① 이 단계를 전부 정복한 경우
-  if (doneCount >= stages.length){
-    document.getElementById('popupTitle').textContent = '모두 정복! 🏰';
-    document.getElementById('popupDesc').textContent =
-      `${josaEul(stages[stages.length-1].korean)} 끝으로\n${stages.length}개를 모두 정복했어요! 🎉`;
-    document.getElementById('popup').classList.add('show');
+  if (doneCount >= 3){
+    document.getElementById('popup').classList.remove('show');
+    showPayPopup();
     return;
   }
 
